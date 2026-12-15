@@ -1,10 +1,12 @@
 import UIKit
 
 protocol NewHabitViewControllerDelegate: AnyObject {
+    
     func didCreateTracker(_ tracker: Tracker)
 }
 
 final class NewHabitViewController: UIViewController {
+    
 
     weak var delegate: NewHabitViewControllerDelegate?
 
@@ -127,6 +129,7 @@ final class NewHabitViewController: UIViewController {
     }
 
     @objc private func didTapCreate() {
+        print("1. Нажата кнопка Создать, delegate = \(String(describing: delegate))")
         guard let name = nameTextField.text?.trimmingCharacters(in: .whitespaces),
               !name.isEmpty else { return }
 
@@ -190,4 +193,3 @@ extension NewHabitViewController: ScheduleViewControllerDelegate {
         updateCreateButtonState()
     }
 }
-

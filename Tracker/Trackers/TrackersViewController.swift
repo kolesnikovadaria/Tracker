@@ -11,20 +11,35 @@ final class TrackersViewController: UIViewController {
     private var currentDate: Date = Date()
     private var searchText: String = ""
     
-        private lazy var dateFormatter: DateFormatter = {
-            let formatter = DateFormatter()
-            formatter.dateFormat = "dd.MM.yy"
-            return formatter
-        }()
+
 
     // MARK: - UI Elements
-
+    private lazy var dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd.MM.yy"
+        return formatter
+    }()
+    
+    private lazy var dateLabel: UILabel = {
+        let label = UILabel()
+        label.backgroundColor = .secondarySystemBackground
+        label.textColor = .label
+        label.font = .systemFont(ofSize: 17)
+        label.textAlignment = .center
+        label.layer.cornerRadius = 8
+        label.layer.masksToBounds = true
+        label.text = dateFormatter.string(from: currentDate)
+        label.isUserInteractionEnabled = false
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
         private lazy var datePicker: UIDatePicker = {
             let picker = UIDatePicker()
             picker.datePickerMode = .date
             picker.preferredDatePickerStyle = .compact
             picker.locale = Locale(identifier: "ru_RU")
-            picker.alpha = 0.011 // Делаем невидимым, но оставляем кликабельным
+            //picker.alpha = 0.011 // Делаем невидимым, но оставляем кликабельным
             picker.translatesAutoresizingMaskIntoConstraints = false
             picker.addTarget(self, action: #selector(datePickerValueChanged(_:)), for: .valueChanged)
             return picker
@@ -99,17 +114,30 @@ final class TrackersViewController: UIViewController {
         navigationController?.navigationBar.prefersLargeTitles = true
         navigationItem.largeTitleDisplayMode = .always
 
-        let addButton = UIBarButtonItem(
-            barButtonSystemItem: .add,
-            target: self,
-            action: #selector(didTapAddButton)
-        )
+        let addButton = UIBarButtonItem(barButtonSystemItem: .add, target: self, action: #selector(didTapAddButton))
         addButton.tintColor = .label
         navigationItem.leftBarButtonItem = addButton
-        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: datePicker)
-        navigationItem.searchController = searchController
-        navigationItem.hidesSearchBarWhenScrolling = false
-    }
+        
+        let dateContainer = UIView()
+               dateContainer.addSubview(datePicker)
+               dateContainer.addSubview(dateLabel)
+               NSLayoutConstraint.activate([
+                   dateContainer.widthAnchor.constraint(equalToConstant: 77),
+                   dateContainer.heightAnchor.constraint(equalToConstant: 34),
+                   datePicker.topAnchor.constraint(equalTo: dateContainer.topAnchor),
+                   datePicker.bottomAnchor.constraint(equalTo: dateContainer.bottomAnchor),
+                   datePicker.leadingAnchor.constraint(equalTo: dateContainer.leadingAnchor),
+                   datePicker.trailingAnchor.constraint(equalTo: dateContainer.trailingAnchor),
+                   dateLabel.topAnchor.constraint(equalTo: dateContainer.topAnchor),
+                   dateLabel.bottomAnchor.constraint(equalTo: dateContainer.bottomAnchor),
+                   dateLabel.leadingAnchor.constraint(equalTo: dateContainer.leadingAnchor),
+                   dateLabel.trailingAnchor.constraint(equalTo: dateContainer.trailingAnchor)
+               ])
+               navigationItem.rightBarButtonItem = UIBarButtonItem(customView: dateContainer)
+
+               navigationItem.searchController = searchController
+               navigationItem.hidesSearchBarWhenScrolling = false
+           }
 
     private func setupUI() {
         view.addSubview(collectionView)
@@ -165,6 +193,7 @@ final class TrackersViewController: UIViewController {
 
     @objc private func datePickerValueChanged(_ sender: UIDatePicker) {
         currentDate = sender.date
+        dateLabel.text = dateFormatter.string(from: sender.date)
         reloadVisibleCategories()
     }
 }
